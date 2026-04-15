@@ -1,556 +1,1261 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<title>Conferência de Manifestos</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conferência de Manifestos</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
 
-<style>
-body{
-  font-family:Arial;
-  background:#eef2f6;
-  padding:40px;
-}
-.container{
-  max-width:1100px;
-  margin:auto;
-  background:white;
-  padding:35px;
-  border-radius:14px;
-  box-shadow:0 8px 25px rgba(0,0,0,0.08);
-}
-.header{
-  display:flex;
-  align-items:center;
-  gap:15px;
-  margin-bottom:15px;
-}
-.header img{
-  height:40px;
-}
-.header h1{
-  margin:0;
-  color:#0b4ea2;
-}
-.subtitle{
-  color:#64748b;
-  margin-bottom:25px;
-}
-.uploads{
-  display:flex;
-  gap:20px;
-}
-.box{
-  flex:1;
-  background:#f1f5f9;
-  padding:20px;
-  border-radius:10px;
-}
-.actions{
-  margin-top:25px;
-}
-button{
-  padding:12px 18px;
-  border:none;
-  border-radius:8px;
-  cursor:pointer;
-  font-weight:bold;
-  margin-right:10px;
-}
-.processar{background:#1976d2;color:white}
-.baixar{background:#22a652;color:white}
-.limpar{background:#64748b;color:white}
-.status{
-  margin-top:15px;
-  font-weight:bold;
-  color:#0b4ea2;
-}
-.resumo{
-  display:flex;
-  gap:15px;
-  margin-top:20px;
-  margin-bottom:10px;
-}
-.card{
-  background:#f1f5f9;
-  padding:15px 20px;
-  border-radius:8px;
-  font-size:14px;
-}
-.card b{
-  font-size:20px;
-}
-.filtro{
-  margin-top:15px;
-}
-.filtro input{
-  padding:8px;
-  border-radius:6px;
-  border:1px solid #ccc;
-  width:260px;
-}
-table{
-  width:100%;
-  border-collapse:collapse;
-  margin-top:20px;
-}
-th{
-  background:#0b4ea2;
-  color:white;
-  padding:10px;
-}
-td{
-  padding:8px;
-  border-bottom:1px solid #ddd;
-  text-align:center;
-}
-.erro{
-  color:#e11d48;
-  font-weight:bold;
-}
-.ok{
-  color:#22a652;
-  font-weight:bold;
-}
-.aviso{
-  color:#b45309;
-  font-weight:bold;
-}
-#resumoErros{
-  margin-top:10px;
-  line-height:1.6;
-}
-</style>
+    body {
+      background: #f3f4f6;
+      color: #1f2937;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .header {
+      margin-bottom: 28px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: bold;
+      color: #0f4c9a;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      font-size: 44px;
+      font-weight: 700;
+      color: #17488c;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: #4b5563;
+    }
+
+    .grid-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 28px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: #f3f4f6;
+      border-radius: 14px;
+      padding: 18px;
+      min-height: 120px;
+    }
+
+    .card label {
+      display: block;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 12px;
+      color: #111827;
+    }
+
+    .card select,
+    .card input[type="file"],
+    .search-box input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #ffffff;
+      font-size: 15px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: #1f6fbe;
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: #28a745;
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #7b8794;
+      color: #ffffff;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .cards-resumo {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .mini-card {
+      background: #f3f4f6;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .mini-card .label {
+      font-size: 15px;
+      margin-bottom: 8px;
+      color: #374151;
+    }
+
+    .mini-card .value {
+      font-size: 34px;
+      font-weight: 700;
+      color: #17488c;
+    }
+
+    .mini-card .value.red {
+      color: #c62828;
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .section h2 {
+      font-size: 28px;
+      color: #17488c;
+      margin-bottom: 14px;
+    }
+
+    .box {
+      background: #f3f4f6;
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 68px;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .search-box {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+    }
+
+    thead {
+      background: #17488c;
+      color: #ffffff;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    .status-ok {
+      color: #1f7a1f;
+      font-weight: 700;
+    }
+
+    .status-pendente {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    .status-alerta {
+      color: #b45309;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: #6b7280;
+    }
+
+    .validacao-box {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .validacao-box input {
+      width: 120px;
+      padding: 6px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #ffffff;
+    }
+
+    .btn-validar {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #7b8794;
+      color: #ffffff;
+    }
+
+    .btn-validar:hover {
+      opacity: 0.92;
+    }
+
+    @media (max-width: 1100px) {
+      .grid-inputs,
+      .cards-resumo {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .grid-inputs,
+      .cards-resumo,
+      .search-box {
+        grid-template-columns: 1fr;
+      }
+
+      .title {
+        font-size: 32px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
 </head>
-
 <body>
+  <div class="container">
+    <header class="header">
+      <div class="logo">Azul Cargo Express</div>
+      <h1 class="title">Conferência de Manifestos</h1>
+      <p class="subtitle">Manifesto PDF/Imagem + EDI Excel</p>
+    </header>
 
-<div class="container">
+    <section class="grid-inputs">
+      <div class="card">
+        <label for="cliente">Cliente</label>
+        <select id="cliente">
+          <option value="">Selecione</option>
+          <option value="riachuelo">Riachuelo</option>
+          <option value="3coracoes">3 Corações</option>
+          <option value="stone">Stone</option>
+          <option value="generico">Genérico</option>
+        </select>
+      </div>
 
-  <div class="header">
-    <img src="logo-azulcargo.png" alt="Logo Azul Cargo" onerror="this.style.display='none'">
-    <h1>Conferência de Manifestos</h1>
+      <div class="card">
+        <label for="manifestos">Upload Manifestos (PDF ou Imagem)</label>
+        <input type="file" id="manifestos" accept=".pdf,image/*" multiple />
+        <small class="muted">Pode enviar mais de um manifesto, desde que sejam do mesmo cliente.</small>
+      </div>
+
+      <div class="card">
+        <label for="edi">Upload Planilha EDI (Excel)</label>
+        <input type="file" id="edi" accept=".xls,.xlsx,.csv" />
+        <small class="muted">Para Riachuelo e 3 Corações, a coluna NF é “Numero”.</small>
+      </div>
+    </section>
+
+    <section class="actions">
+      <button type="button" class="btn btn-primary" id="btnProcessar">▶ PROCESSAR CONFERÊNCIA</button>
+      <button type="button" class="btn btn-success" id="btnExportar">↓ BAIXAR EXCEL</button>
+      <button type="button" class="btn btn-primary" id="btnExportarPDF">🧾 BAIXAR PDF</button>
+      <button type="button" class="btn btn-secondary" id="btnLimpar">↻ LIMPAR</button>
+    </section>
+
+    <section class="cards-resumo">
+      <div class="mini-card">
+        <div class="label">Manifesto</div>
+        <div class="value" id="cardManifesto">0</div>
+      </div>
+
+      <div class="mini-card">
+        <div class="label">Emitido</div>
+        <div class="value" id="cardEmitido">0</div>
+      </div>
+
+      <div class="mini-card">
+        <div class="label">Divergências</div>
+        <div class="value red" id="cardDivergencias">0</div>
+      </div>
+
+      <div class="mini-card">
+        <div class="label">Acuracidade</div>
+        <div class="value" id="cardAcuracidade">0%</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Resumo Geral</h2>
+      <div class="box" id="resumoGeral">Nenhum processamento realizado até o momento.</div>
+    </section>
+
+    <section class="section">
+      <h2>Análise</h2>
+      <div class="box" id="analise">Sem análise disponível.</div>
+    </section>
+
+    <section class="section">
+      <h2>Busca</h2>
+      <div class="search-box">
+        <input type="text" id="campoBusca" placeholder="Buscar por NF ou AWB no manifesto carregado" />
+        <button type="button" class="btn btn-primary" id="btnBuscar">Buscar</button>
+        <button type="button" class="btn btn-secondary" id="btnLimparBusca">Limpar busca</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Tabela Detalhada</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Ordem</th>
+              <th>Manifesto</th>
+              <th>NF</th>
+              <th>Emitido</th>
+              <th>AWB</th>
+              <th>Status</th>
+              <th>Observação</th>
+              <th>Validação NF</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaResultado">
+            <tr>
+              <td colspan="8" class="muted">Nenhum dado processado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
-  <div class="subtitle">
-    Manifesto PDF escaneado + EDI Excel + Capa / conferência física
-  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 
-  <div class="uploads">
-
-    <div class="box">
-      <h3>Upload Manifestos (PDF)</h3>
-      <input type="file" id="manifestos" multiple accept=".pdf">
-    </div>
-
-    <div class="box">
-      <h3>Upload Planilha EDI (Excel)</h3>
-      <input type="file" id="edi" accept=".xls,.xlsx,.csv">
-    </div>
-
-    <div class="box">
-      <h3>Upload Capa / Conferência Física</h3>
-      <input type="file" id="capa" accept=".pdf,image/*">
-    </div>
-
-  </div>
-
-  <div class="actions">
-    <button class="processar" onclick="processar()">PROCESSAR CONFERÊNCIA</button>
-    <button class="baixar" onclick="baixarExcel()">Baixar Excel</button>
-    <button class="limpar" onclick="location.reload()">Limpar</button>
-  </div>
-
-  <div class="status" id="status"></div>
-
-  <div class="resumo">
-    <div class="card">
-      Manifesto<br>
-      <b id="totalManifesto">0</b>
-    </div>
-
-    <div class="card">
-      Emitido<br>
-      <b id="totalEmitido">0</b>
-    </div>
-
-    <div class="card">
-      Físico<br>
-      <b id="totalFisico">0</b>
-    </div>
-  </div>
-
-  <div id="resumoErros"></div>
-
-  <h3>Detalhamento por NF</h3>
-
-  <div class="filtro">
-    <input
-      type="text"
-      id="filtroNF"
-      placeholder="🔎 Buscar NF ou AWB..."
-      onkeyup="filtrarTabela()"
-    >
-  </div>
-
-  <table id="tabelaResultado">
-    <thead>
-      <tr>
-        <th>NF</th>
-        <th>Manifesto</th>
-        <th>Emitido</th>
-        <th>AWB</th>
-        <th>Status</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-
-</div>
-
-<script>
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js";
-
-let manifesto = [];
-let emitido = [];
-let resultado = [];
-let fisicoTotal = 0;
-
-function setStatus(msg){
-  document.getElementById("status").innerText = msg;
-}
-
-function limparNumero(v){
-  if(v === null || v === undefined) return "";
-  return String(v).replace(/\D/g, "").trim();
-}
-
-function unicos(lista){
-  return [...new Set(lista.filter(Boolean))];
-}
-
-function normalizarTexto(txt){
-  return (txt || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toUpperCase();
-}
-
-function extrairNFsManifesto(texto){
-  const bruto = texto.match(/\b\d{7,8}\b/g) || [];
-  return unicos(bruto.map(limparNumero).filter(n => n.length >= 7 && n.length <= 8));
-}
-
-function extrairFisicoCapa(texto){
-  const textoNorm = normalizarTexto(texto);
-
-  const padroes = [
-    /QTD\.?\s*VOLUMES\s*\(?CONTAGEM\)?\s*[:\-]?\s*(\d{1,4})/i,
-    /CONTAGEM\s*[:\-]?\s*(\d{1,4})/i,
-    /COLETADO\s+RIACHUELO\s*[:\-]?\s*(\d{1,4})/i,
-    /CONFERENCIA\s+TIME\s+PA\s*[:\-]?\s*(\d{1,4})/i,
-    /VOLUMES\s*[:\-]?\s*(\d{1,4})/i
-  ];
-
-  for(const p of padroes){
-    const m = textoNorm.match(p);
-    if(m) return parseInt(m[1], 10);
-  }
-
-  return 0;
-}
-
-function detectarColuna(obj, candidatos){
-  const keys = Object.keys(obj || {});
-  for(const key of keys){
-    const nk = normalizarTexto(key);
-    for(const c of candidatos){
-      if(nk.includes(c)) return key;
-    }
-  }
-  return null;
-}
-
-async function arquivoParaTexto(file){
-  const nome = (file.name || "").toLowerCase();
-  if(nome.endsWith(".pdf")) return await lerPDF(file);
-  return await lerImagem(file);
-}
-
-async function lerImagem(file){
-  const { data } = await Tesseract.recognize(file, "por");
-  return data.text || "";
-}
-
-async function lerPDF(file){
-  const buffer = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-  let textoFinal = "";
-
-  for(let i = 1; i <= pdf.numPages; i++){
-    setStatus(`Lendo ${file.name} - página ${i}/${pdf.numPages}...`);
-
-    const page = await pdf.getPage(i);
-    const textContent = await page.getTextContent();
-    const textoDireto = textContent.items.map(item => item.str).join(" ").trim();
-
-    if(textoDireto && textoDireto.length > 40){
-      textoFinal += " " + textoDireto;
-      continue;
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const viewport = page.getViewport({ scale: 2 });
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
+    const estado = {
+      cliente: "",
+      manifestos: [],
+      planilhaEDI: null,
+      nfsManifesto: [],
+      mapaEDI: {},
+      resultadoFinal: [],
+      totais: {
+        manifesto: 0,
+        emitido: 0,
+        divergencias: 0,
+        acuracidade: 0
+      }
+    };
 
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
+    function iniciarTela() {
+      renderTelaInicial();
 
-    await page.render({
-      canvasContext: ctx,
-      viewport: viewport
-    }).promise;
+      const btnProcessar = document.getElementById("btnProcessar");
+      const btnExportar = document.getElementById("btnExportar");
+      const btnExportarPDF = document.getElementById("btnExportarPDF");
+      const btnLimpar = document.getElementById("btnLimpar");
+      const btnBuscar = document.getElementById("btnBuscar");
+      const btnLimparBusca = document.getElementById("btnLimparBusca");
 
-    setStatus(`Aplicando OCR em ${file.name} - página ${i}/${pdf.numPages}...`);
-    const ocr = await Tesseract.recognize(canvas, "por");
-    textoFinal += " " + (ocr.data.text || "");
-  }
+      btnProcessar.onclick = processarConferencia;
+      btnExportar.onclick = exportarExcel;
+      btnExportarPDF.onclick = exportarPDF;
+      btnLimpar.onclick = limparSistema;
+      btnBuscar.onclick = buscarNaTabela;
+      btnLimparBusca.onclick = limparBusca;
+    }
 
-  return textoFinal;
-}
+    document.addEventListener("DOMContentLoaded", function () {
+      try {
+        iniciarTela();
+      } catch (erro) {
+        console.error("Erro ao iniciar a tela:", erro);
+        alert("Erro ao iniciar a tela: " + erro.message);
+      }
+    });
 
-async function lerManifestos(files){
-  manifesto = [];
+    async function processarConferencia() {
+      try {
+        document.getElementById("analise").innerHTML = "Processando arquivos...";
 
-  for(const file of files){
-    const texto = await lerPDF(file);
-    const nfs = extrairNFsManifesto(texto);
-    manifesto.push(...nfs);
-  }
+        capturarArquivosTela();
+        validarEntrada();
 
-  manifesto = unicos(manifesto);
-}
+        estado.nfsManifesto = await lerManifestos(estado.manifestos, estado.cliente);
+        estado.mapaEDI = await lerPlanilhaEDI(estado.planilhaEDI, estado.cliente);
+        estado.resultadoFinal = compararManifestoComEDI(estado.nfsManifesto, estado.mapaEDI);
+        estado.totais = calcularTotais(estado.resultadoFinal);
 
-async function lerEDI(file){
-  emitido = [];
-  if(!file) return;
+        renderResultado();
+      } catch (erro) {
+        exibirErro(erro.message || "Erro ao processar a conferência.");
+      }
+    }
 
-  const data = await file.arrayBuffer();
-  const workbook = XLSX.read(data, { type: "array" });
-  const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  const json = XLSX.utils.sheet_to_json(sheet);
+    function capturarArquivosTela() {
+      estado.cliente = document.getElementById("cliente").value;
+      estado.manifestos = Array.from(document.getElementById("manifestos").files || []);
+      estado.planilhaEDI = document.getElementById("edi").files[0] || null;
+    }
 
-  if(!json.length) return;
+    function validarEntrada() {
+      if (!estado.cliente) {
+        throw new Error("Selecione o cliente antes de processar.");
+      }
 
-  const colNF = detectarColuna(json[0], ["NUMERO", "NF", "NFE"]);
-  const colAWB = detectarColuna(json[0], ["AWB"]);
+      if (!estado.manifestos.length) {
+        throw new Error("Envie pelo menos um manifesto.");
+      }
 
-  json.forEach(linha => {
-    const nf = limparNumero(colNF ? linha[colNF] : "");
-    const awb = limparNumero(colAWB ? linha[colAWB] : "");
+      if (!estado.planilhaEDI) {
+        throw new Error("Envie a planilha EDI para conferência.");
+      }
+    }
 
-    if(nf){
-      emitido.push({
-        nf,
-        awb
+    async function lerManifestos(arquivos, cliente) {
+      const resultado = [];
+      let ordemGlobal = 1;
+
+      for (const arquivo of arquivos) {
+        const nomeManifesto = arquivo.name || "";
+        let textoExtraido = "";
+
+        if (
+          arquivo.type === "application/pdf" ||
+          nomeManifesto.toLowerCase().endsWith(".pdf")
+        ) {
+          textoExtraido = await lerTextoPDF(arquivo);
+        } else if (arquivo.type && arquivo.type.startsWith("image/")) {
+          textoExtraido = await lerTextoImagem(arquivo);
+        } else {
+          continue;
+        }
+
+        textoExtraido = limparRuidoOCR(textoExtraido);
+        const nfs = extrairNFsDoTexto(textoExtraido, cliente);
+
+        for (const nf of nfs) {
+          resultado.push({
+            ordem: ordemGlobal++,
+            manifesto: nomeManifesto,
+            nf: nf
+          });
+        }
+      }
+
+      return resultado;
+    }
+
+    async function lerTextoPDF(arquivo) {
+      const arrayBuffer = await arquivo.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+      let textoCompleto = "";
+
+      for (let pagina = 1; pagina <= pdf.numPages; pagina++) {
+        const page = await pdf.getPage(pagina);
+        const textContent = await page.getTextContent();
+        const textoNativo = (textContent.items || []).map((item) => item.str).join(" ").trim();
+
+        if (textoNativo) {
+          textoCompleto += "\n" + textoNativo;
+          continue;
+        }
+
+        const viewport = page.getViewport({ scale: 2 });
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        await page.render({
+          canvasContext: context,
+          viewport: viewport
+        }).promise;
+
+        const retornoOCR = await Tesseract.recognize(canvas, "por");
+        const textoOCR = (retornoOCR && retornoOCR.data && retornoOCR.data.text) ? retornoOCR.data.text : "";
+        textoCompleto += "\n" + textoOCR;
+      }
+
+      return textoCompleto;
+    }
+
+    async function lerTextoImagem(arquivo) {
+      const retornoOCR = await Tesseract.recognize(arquivo, "por");
+      return (retornoOCR && retornoOCR.data && retornoOCR.data.text) ? retornoOCR.data.text : "";
+    }
+
+    function extrairNFsDoTexto(texto, cliente) {
+      const textoLimpo = limparRuidoOCR(texto || "");
+      const linhas = textoLimpo.split(/\n+/);
+      const nfs = [];
+      const vistos = new Set();
+
+      linhas.forEach((linha) => {
+        const numeros = linha.match(/\d+/g) || [];
+
+        numeros.forEach((numero) => {
+          const nfTratada = normalizarNF(numero, cliente);
+          if (nfTratada && !vistos.has(nfTratada)) {
+            vistos.add(nfTratada);
+            nfs.push(nfTratada);
+          }
+        });
+      });
+
+      return nfs;
+    }
+
+    async function lerPlanilhaEDI(arquivo, cliente) {
+      return new Promise((resolve, reject) => {
+        const leitor = new FileReader();
+
+        leitor.onload = function (evento) {
+          try {
+            const dados = new Uint8Array(evento.target.result);
+            const workbook = XLSX.read(dados, {
+              type: "array",
+              cellDates: false,
+              raw: false
+            });
+
+            if (!workbook.SheetNames || !workbook.SheetNames.length) {
+              reject(new Error("A planilha está vazia ou sem abas."));
+              return;
+            }
+
+            const primeiraAba = workbook.Sheets[workbook.SheetNames[0]];
+            const linhas = XLSX.utils.sheet_to_json(primeiraAba, {
+              header: 1,
+              defval: "",
+              blankrows: false,
+              raw: false
+            });
+
+            if (!linhas || !linhas.length) {
+              reject(new Error("A planilha não contém dados."));
+              return;
+            }
+
+            const normalizarCabecalho = function (texto) {
+              return String(texto || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-zA-Z0-9 ]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim()
+                .toUpperCase();
+            };
+
+            let linhaCabecalho = -1;
+            let cabecalhos = [];
+            let cabecalhosNormalizados = [];
+
+            for (let i = 0; i < Math.min(linhas.length, 20); i++) {
+              const linhaAtual = (linhas[i] || []).map((col) => String(col || "").trim());
+              const linhaNorm = linhaAtual.map(normalizarCabecalho);
+
+              const temNF = linhaNorm.some((col) =>
+                ["NUMERO", "NF", "NFE", "NOTA FISCAL", "NOTA"].includes(col)
+              );
+
+              const temAWB = linhaNorm.some((col) => col.indexOf("AWB") > -1);
+              const temUltimaOcorrencia = linhaNorm.some((col) =>
+                col.indexOf("ULTIMAOCORRENCIA") > -1 ||
+                col.indexOf("ULTIMA OCORRENCIA") > -1 ||
+                col.indexOf("ULT OCORRENCIA") > -1 ||
+                col === "OCORRENCIA"
+              );
+
+              if (temNF && (temAWB || temUltimaOcorrencia)) {
+                linhaCabecalho = i;
+                cabecalhos = linhaAtual;
+                cabecalhosNormalizados = linhaNorm;
+                break;
+              }
+            }
+
+            if (linhaCabecalho === -1) {
+              reject(new Error("Não foi possível localizar o cabeçalho da planilha. Verifique se existe coluna Numero."));
+              return;
+            }
+
+            const indiceNF = cabecalhosNormalizados.findIndex((col) =>
+              ["NUMERO", "NF", "NFE", "NOTA FISCAL", "NOTA"].includes(col)
+            );
+
+            const indiceAWB = cabecalhosNormalizados.findIndex((col) => col.indexOf("AWB") > -1);
+
+            const indiceUltimaOcorrencia = cabecalhosNormalizados.findIndex((col) =>
+              col.indexOf("ULTIMAOCORRENCIA") > -1 ||
+              col.indexOf("ULTIMA OCORRENCIA") > -1 ||
+              col.indexOf("ULT OCORRENCIA") > -1 ||
+              col === "OCORRENCIA"
+            );
+
+            if (indiceNF === -1) {
+              reject(new Error("Coluna de NF não encontrada. Cabeçalhos lidos: " + cabecalhos.join(" | ")));
+              return;
+            }
+
+            const mapaEDI = {};
+
+            for (let i = linhaCabecalho + 1; i < linhas.length; i++) {
+              const linha = linhas[i] || [];
+              const nfOriginal = linha[indiceNF];
+              const awbOriginal = indiceAWB > -1 ? linha[indiceAWB] : "";
+              const ultimaOcorrenciaOriginal = indiceUltimaOcorrencia > -1 ? linha[indiceUltimaOcorrencia] : "";
+
+              const nf = normalizarNF(nfOriginal, cliente);
+              const awb = normalizarNumero(awbOriginal);
+              const ultimaOcorrencia = String(ultimaOcorrenciaOriginal || "").trim().toUpperCase();
+
+              if (!nf) {
+                continue;
+              }
+
+              if (!mapaEDI[nf]) {
+                mapaEDI[nf] = {
+                  awbs: [],
+                  booked: false,
+                  emitido: false
+                };
+              }
+
+              if (awb && !mapaEDI[nf].awbs.includes(awb)) {
+                mapaEDI[nf].awbs.push(awb);
+              }
+
+              if (ultimaOcorrencia === "BKD - BOOKED") {
+                mapaEDI[nf].booked = true;
+              } else {
+                mapaEDI[nf].emitido = true;
+              }
+            }
+
+            Object.keys(mapaEDI).forEach((nf) => {
+              mapaEDI[nf].awbFormatada = mapaEDI[nf].awbs.join(" / ");
+            });
+
+            if (!Object.keys(mapaEDI).length) {
+              reject(new Error("A planilha foi lida, mas nenhuma NF válida foi encontrada."));
+              return;
+            }
+
+            resolve(mapaEDI);
+          } catch (erro) {
+            console.error("Erro interno ao ler Excel:", erro);
+            reject(new Error("Erro ao ler a planilha EDI: " + erro.message));
+          }
+        };
+
+        leitor.onerror = function () {
+          reject(new Error("Falha ao abrir a planilha EDI."));
+        };
+
+        leitor.readAsArrayBuffer(arquivo);
       });
     }
-  });
 
-  const mapa = new Map();
-  emitido.forEach(item => {
-    if(!mapa.has(item.nf)) mapa.set(item.nf, item);
-  });
-  emitido = [...mapa.values()];
-}
+    function compararManifestoComEDI(nfsManifesto, mapaEDI) {
+      const resultado = [];
 
-async function lerCapa(file){
-  fisicoTotal = 0;
-  if(!file) return;
+      nfsManifesto.forEach((item, index) => {
+        const registroEDI = mapaEDI[item.nf];
 
-  const texto = await arquivoParaTexto(file);
-  fisicoTotal = extrairFisicoCapa(texto);
-}
+        let emitido = "NÃO";
+        let awb = "";
+        let status = "COLETADA E NÃO EMITIDA";
+        let observacao = "";
 
-function cruzar(){
-  resultado = [];
-  const tbody = document.querySelector("#tabelaResultado tbody");
-  tbody.innerHTML = "";
+        if (registroEDI) {
+          awb = registroEDI.awbFormatada || "";
 
-  let todas = [
-    ...manifesto,
-    ...emitido.map(e => e.nf)
-  ];
+          if (registroEDI.booked) {
+            emitido = "NÃO";
+            status = "CARGA NÃO EMITIDA - BOOK";
+            observacao = "ULTIMAOCORRENCIA = BKD - BOOKED";
+          } else if (registroEDI.emitido) {
+            emitido = "SIM";
+            status = "OK";
+          }
+        }
 
-  todas = unicos(todas).sort();
+        resultado.push({
+          ordem: index + 1,
+          manifesto: item.manifesto,
+          nf: item.nf,
+          emitido: emitido,
+          awb: awb,
+          status: status,
+          observacao: observacao
+        });
+      });
 
-  todas.forEach(nf => {
-    const noManifesto = manifesto.includes(nf);
-    const emi = emitido.find(e => e.nf === nf);
-    const awb = emi ? emi.awb : "";
-
-    let status = "OK";
-
-    if(!noManifesto && emi){
-      status = "EMITIDO MAS NÃO ESTÁ NO ROMANEIO";
-    } else if(noManifesto && !emi){
-      status = "NO ROMANEIO MAS NÃO EMITIDO";
+      return resultado;
     }
 
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${nf}</td>
-      <td>${noManifesto ? "SIM" : "NÃO"}</td>
-      <td>${emi ? "SIM" : "NÃO"}</td>
-      <td>${awb}</td>
-      <td class="${status === "OK" ? "ok" : "erro"}">${status}</td>
-    `;
+    function calcularTotais(resultado) {
+      const totalManifesto = resultado.length;
+      const totalEmitido = resultado.filter((item) => item.emitido === "SIM").length;
+      const totalDivergencias = resultado.filter((item) => item.status !== "OK").length;
 
-    tbody.appendChild(tr);
+      let acuracidade = 0;
+      if (totalManifesto > 0) {
+        acuracidade = ((totalEmitido / totalManifesto) * 100).toFixed(2);
+      }
 
-    resultado.push({
-      NF: nf,
-      Manifesto: noManifesto ? "SIM" : "NÃO",
-      Emitido: emi ? "SIM" : "NÃO",
-      AWB: awb,
-      Status: status
-    });
-  });
-}
-
-function calcularResumo(){
-  const faltandoNoRomaneio = emitido
-    .filter(e => !manifesto.includes(e.nf))
-    .map(e => e.nf);
-
-  const naoEmitidas = manifesto
-    .filter(nf => !emitido.some(e => e.nf === nf));
-
-  const totalEmitido = emitido.length;
-  const totalErro = faltandoNoRomaneio.length;
-  const porcentagem = totalEmitido > 0
-    ? ((totalErro / totalEmitido) * 100).toFixed(2)
-    : "0.00";
-
-  let html = "";
-
-  if(fisicoTotal > 0){
-    html += `<p><b>Resumo:</b> Manifesto ${manifesto.length} | Emitido ${emitido.length} | Físico ${fisicoTotal}</p>`;
-  }
-
-  if(faltandoNoRomaneio.length > 0){
-    html += `<p class="erro">⚠ ${faltandoNoRomaneio.length} NF(s) emitidas não constam no Romaneio</p>`;
-    html += `<p>Erro: ${porcentagem}% do total emitido</p>`;
-    html += `<p><b>NFs emitidas fora do romaneio:</b><br>${faltandoNoRomaneio.join("<br>")}</p>`;
-  }
-
-  if(naoEmitidas.length > 0){
-    html += `<p class="aviso"><b>NFs do romaneio que não foram emitidas:</b><br>${naoEmitidas.join("<br>")}</p>`;
-  }
-
-  if(!faltandoNoRomaneio.length && !naoEmitidas.length){
-    html += `<p class="ok">✔ Nenhuma divergência encontrada entre Romaneio e Emitido</p>`;
-  }
-
-  document.getElementById("resumoErros").innerHTML = html;
-}
-
-function filtrarTabela(){
-  const filtro = document.getElementById("filtroNF").value.toUpperCase();
-  const linhas = document.querySelectorAll("#tabelaResultado tbody tr");
-
-  linhas.forEach(l => {
-    const nf = l.children[0].textContent.toUpperCase();
-    const awb = l.children[3].textContent.toUpperCase();
-
-    if(nf.includes(filtro) || awb.includes(filtro)){
-      l.style.display = "";
-    } else {
-      l.style.display = "none";
-    }
-  });
-}
-
-function baixarExcel(){
-  const wb = XLSX.utils.book_new();
-
-  const ws1 = XLSX.utils.json_to_sheet(resultado);
-  XLSX.utils.book_append_sheet(wb, ws1, "Conferencia");
-
-  const faltandoNoRomaneio = emitido
-    .filter(e => !manifesto.includes(e.nf))
-    .map(e => ({
-      NF: e.nf,
-      AWB: e.awb,
-      Motivo: "Emitido mas não consta no Romaneio"
-    }));
-
-  const ws2 = XLSX.utils.json_to_sheet(faltandoNoRomaneio.length ? faltandoNoRomaneio : [{ NF: "", AWB: "", Motivo: "Sem divergências" }]);
-  XLSX.utils.book_append_sheet(wb, ws2, "ForaRomaneio");
-
-  const resumo = [
-    { Indicador: "Manifesto", Valor: manifesto.length },
-    { Indicador: "Emitido", Valor: emitido.length },
-    { Indicador: "Físico", Valor: fisicoTotal }
-  ];
-  const ws3 = XLSX.utils.json_to_sheet(resumo);
-  XLSX.utils.book_append_sheet(wb, ws3, "Resumo");
-
-  XLSX.writeFile(wb, "conferencia.xlsx");
-}
-
-async function processar(){
-  try{
-    setStatus("Processando...");
-
-    manifesto = [];
-    emitido = [];
-    resultado = [];
-    fisicoTotal = 0;
-
-    const arquivosManifesto = document.getElementById("manifestos").files;
-    const arquivoEDI = document.getElementById("edi").files[0];
-    const arquivoCapa = document.getElementById("capa").files[0];
-
-    if(!arquivosManifesto.length){
-      alert("Selecione pelo menos um manifesto PDF.");
-      return;
+      return {
+        manifesto: totalManifesto,
+        emitido: totalEmitido,
+        divergencias: totalDivergencias,
+        acuracidade: acuracidade
+      };
     }
 
-    if(!arquivoEDI){
-      alert("Selecione a planilha EDI.");
-      return;
+    function renderTelaInicial() {
+      atualizarCards({
+        manifesto: 0,
+        emitido: 0,
+        divergencias: 0,
+        acuracidade: 0
+      });
+
+      document.getElementById("resumoGeral").innerHTML = "Nenhum processamento realizado até o momento.";
+      document.getElementById("analise").innerHTML = "Sem análise disponível.";
+      document.getElementById("tabelaResultado").innerHTML = '<tr><td colspan="8" class="muted">Nenhum dado processado.</td></tr>';
     }
 
-    await lerManifestos(arquivosManifesto);
-    document.getElementById("totalManifesto").innerText = manifesto.length;
+    function renderResultado() {
+      atualizarCards(estado.totais);
+      renderResumoGeral();
+      renderAnalise();
 
-    setStatus("Lendo planilha EDI...");
-    await lerEDI(arquivoEDI);
-    document.getElementById("totalEmitido").innerText = emitido.length;
+      const dados = estado.resultadoFinal.map((item, index) => {
+        return {
+          ordem: item.ordem,
+          manifesto: item.manifesto,
+          nf: item.nf,
+          emitido: item.emitido,
+          awb: item.awb,
+          status: item.status,
+          observacao: item.observacao,
+          _index: index
+        };
+      });
 
-    if(arquivoCapa){
-      setStatus("Lendo capa / conferência física...");
-      await lerCapa(arquivoCapa);
+      renderTabela(dados);
     }
-    document.getElementById("totalFisico").innerText = fisicoTotal || 0;
 
-    setStatus("Cruzando informações...");
-    cruzar();
-    calcularResumo();
+    function atualizarCards(totais) {
+      document.getElementById("cardManifesto").textContent = totais.manifesto;
+      document.getElementById("cardEmitido").textContent = totais.emitido;
+      document.getElementById("cardDivergencias").textContent = totais.divergencias;
+      document.getElementById("cardAcuracidade").textContent = totais.acuracidade + "%";
+    }
 
-    setStatus("Conferência concluída");
-  }catch(e){
-    console.error(e);
-    setStatus("Erro no processamento");
-    alert("Ocorreu um erro ao processar os arquivos.");
-  }
-}
-</script>
+    function renderResumoGeral() {
+      const faltantesNaoEmitidos = estado.resultadoFinal.filter((item) => item.status === "COLETADA E NÃO EMITIDA").length;
+      const faltantesBook = estado.resultadoFinal.filter((item) => item.status === "CARGA NÃO EMITIDA - BOOK").length;
+      const quantidadeManifestos = estado.manifestos.length;
 
+      document.getElementById("resumoGeral").innerHTML =
+        "<strong>Cliente:</strong> " + formatarCliente(estado.cliente) + "<br>" +
+        "<strong>Manifestos processados:</strong> " + quantidadeManifestos + "<br>" +
+        "<strong>Total de NFs no manifesto:</strong> " + estado.totais.manifesto + "<br>" +
+        "<strong>Total emitido no Excel:</strong> " + estado.totais.emitido + "<br>" +
+        "<strong>Faltante do manifesto não emitido:</strong> " + faltantesNaoEmitidos + "<br>" +
+        "<strong>Carga não emitida - book:</strong> " + faltantesBook + "<br>" +
+        "<strong>Percentual de acuracidade:</strong> " + estado.totais.acuracidade + "%";
+    }
+
+    function renderAnalise() {
+      const faltantes = estado.resultadoFinal.filter((item) => item.status === "COLETADA E NÃO EMITIDA");
+      const books = estado.resultadoFinal.filter((item) => item.status === "CARGA NÃO EMITIDA - BOOK");
+      const mensagens = [];
+
+      mensagens.push("Total de NFs extraídas do manifesto: " + estado.nfsManifesto.length);
+
+      if (faltantes.length) {
+        mensagens.push("Existem " + faltantes.length + " NF(s) com status COLETADA E NÃO EMITIDA.");
+      }
+
+      if (books.length) {
+        mensagens.push("Existem " + books.length + " NF(s) com status CARGA NÃO EMITIDA - BOOK.");
+      }
+
+      if (!faltantes.length && !books.length) {
+        mensagens.push("Conferência concluída sem alerta estrutural identificado.");
+      }
+
+      document.getElementById("analise").innerHTML = mensagens
+        .map((texto) => "<div>• " + texto + "</div>")
+        .join("");
+    }
+
+    function renderTabela(dados) {
+      const tbody = document.getElementById("tabelaResultado");
+
+      if (!dados.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="muted">Nenhum dado processado.</td></tr>';
+        return;
+      }
+
+      let html = "";
+
+      dados.forEach((item) => {
+        let campoValidacao = "-";
+
+        if (item.status === "COLETADA E NÃO EMITIDA") {
+          campoValidacao =
+            '<div class="validacao-box">' +
+              '<input type="text" id="validarNF_' + item._index + '" value="' + escaparHtml(item.nf || "") + '" placeholder="Corrigir NF" />' +
+              '<button type="button" class="btn-validar" data-index="' + item._index + '">VALIDAR</button>' +
+            '</div>';
+        }
+
+        html +=
+          "<tr>" +
+            "<td>" + item.ordem + "</td>" +
+            "<td>" + escaparHtml(item.manifesto) + "</td>" +
+            "<td>" + escaparHtml(item.nf) + "</td>" +
+            "<td>" + escaparHtml(item.emitido) + "</td>" +
+            "<td>" + escaparHtml(item.awb || "-") + "</td>" +
+            '<td class="' + classeStatus(item.status) + '">' + escaparHtml(item.status) + "</td>" +
+            "<td>" + escaparHtml(item.observacao || "-") + "</td>" +
+            "<td>" + campoValidacao + "</td>" +
+          "</tr>";
+      });
+
+      tbody.innerHTML = html;
+
+      tbody.querySelectorAll(".btn-validar").forEach((botao) => {
+        botao.onclick = function () {
+          const indice = Number(this.getAttribute("data-index"));
+          validarNFManual(indice);
+        };
+      });
+    }
+
+    function classeStatus(status) {
+      if (status === "OK") return "status-ok";
+      if (status === "COLETADA E NÃO EMITIDA") return "status-pendente";
+      if (status === "CARGA NÃO EMITIDA - BOOK") return "status-alerta";
+      return "status-alerta";
+    }
+
+    function validarNFManual(indice) {
+      try {
+        if (indice < 0 || typeof estado.resultadoFinal[indice] === "undefined") {
+          alert("Linha não localizada para validação.");
+          return;
+        }
+
+        const item = estado.resultadoFinal[indice];
+        const input = document.getElementById("validarNF_" + indice);
+
+        if (!input) {
+          alert("Campo de validação não encontrado.");
+          return;
+        }
+
+        const nfDigitada = input.value.trim();
+        const nfTratada = normalizarNF(nfDigitada, estado.cliente);
+
+        if (!nfTratada) {
+          alert("NF inválida. Verifique o número digitado.");
+          return;
+        }
+
+        item.nf = nfTratada;
+        item.emitido = "NÃO";
+        item.awb = "";
+        item.status = "COLETADA E NÃO EMITIDA";
+        item.observacao = "NF validada manualmente";
+
+        const registroEDI = estado.mapaEDI[nfTratada];
+
+        if (registroEDI) {
+          item.awb = registroEDI.awbFormatada || "";
+
+          if (registroEDI.booked) {
+            item.emitido = "NÃO";
+            item.status = "CARGA NÃO EMITIDA - BOOK";
+            item.observacao = "NF validada manualmente | ULTIMAOCORRENCIA = BKD - BOOKED";
+          } else if (registroEDI.emitido) {
+            item.emitido = "SIM";
+            item.status = "OK";
+            item.observacao = "NF validada manualmente";
+          }
+        } else {
+          item.observacao = "NF validada manualmente | Não localizada no EDI";
+        }
+
+        estado.totais = calcularTotais(estado.resultadoFinal);
+        renderResultado();
+      } catch (erro) {
+        exibirErro(erro.message || "Erro ao validar NF manualmente.");
+      }
+    }
+
+    function buscarNaTabela() {
+      const termo = document.getElementById("campoBusca").value.trim().toUpperCase();
+
+      if (!termo) {
+        renderResultado();
+        return;
+      }
+
+      const filtrado = estado.resultadoFinal
+        .map((item, index) => {
+          return {
+            ordem: item.ordem,
+            manifesto: item.manifesto,
+            nf: item.nf,
+            emitido: item.emitido,
+            awb: item.awb,
+            status: item.status,
+            observacao: item.observacao,
+            _index: index
+          };
+        })
+        .filter((item) => {
+          return (
+            String(item.nf).toUpperCase().includes(termo) ||
+            String(item.awb).toUpperCase().includes(termo) ||
+            String(item.status).toUpperCase().includes(termo)
+          );
+        });
+
+      renderTabela(filtrado);
+    }
+
+    function limparBusca() {
+      document.getElementById("campoBusca").value = "";
+      renderResultado();
+    }
+
+    function exportarExcel() {
+      try {
+        if (!estado.resultadoFinal.length) {
+          alert("Não há resultado para exportar.");
+          return;
+        }
+
+        const dadosExportacao = estado.resultadoFinal.map((item) => {
+          return {
+            ORDEM: item.ordem,
+            MANIFESTO: item.manifesto,
+            NF: item.nf,
+            EMITIDO: item.emitido,
+            AWB: item.awb,
+            STATUS: item.status,
+            OBSERVACAO: item.observacao
+          };
+        });
+
+        const worksheet = XLSX.utils.json_to_sheet(dadosExportacao);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "CONFERENCIA");
+        XLSX.writeFile(workbook, "resultado_conferencia_manifestos.xlsx");
+      } catch (erro) {
+        exibirErro("Erro ao exportar Excel: " + erro.message);
+      }
+    }
+
+    function exportarPDF() {
+      try {
+        if (!estado.resultadoFinal.length) {
+          alert("Não há resultado para exportar em PDF.");
+          return;
+        }
+
+        const jsPDFRef = window.jspdf && window.jspdf.jsPDF ? window.jspdf.jsPDF : null;
+
+        if (!jsPDFRef) {
+          throw new Error("Biblioteca jsPDF não carregada.");
+        }
+
+        const doc = new jsPDFRef("p", "mm", "a4");
+        const clienteFormatado = formatarCliente(estado.cliente);
+        const dataGeracao = new Date().toLocaleString("pt-BR");
+
+        const faltantesNaoEmitidos = estado.resultadoFinal.filter((item) => item.status === "COLETADA E NÃO EMITIDA").length;
+        const faltantesBook = estado.resultadoFinal.filter((item) => item.status === "CARGA NÃO EMITIDA - BOOK").length;
+
+        const linhasTabela = estado.resultadoFinal.map((item) => {
+          return [
+            item.ordem,
+            item.manifesto,
+            item.nf,
+            item.emitido,
+            item.awb || "-",
+            item.status,
+            item.observacao || "-"
+          ];
+        });
+
+        let y = 15;
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(16);
+        doc.text("CONFERÊNCIA DE MANIFESTOS", 14, y);
+
+        y += 8;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        doc.text("Cliente: " + clienteFormatado, 14, y);
+
+        y += 5;
+        doc.text("Data de geração: " + dataGeracao, 14, y);
+
+        y += 8;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        doc.text("RESUMO GERAL", 14, y);
+
+        y += 6;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+
+        const resumoLinhas = [
+          "Manifestos processados: " + estado.manifestos.length,
+          "Total de NFs no manifesto: " + estado.totais.manifesto,
+          "Total emitido no Excel: " + estado.totais.emitido,
+          "Faltante do manifesto não emitido: " + faltantesNaoEmitidos,
+          "Carga não emitida - book: " + faltantesBook,
+          "Divergências: " + estado.totais.divergencias,
+          "Percentual de acuracidade: " + estado.totais.acuracidade + "%"
+        ];
+
+        resumoLinhas.forEach((linha) => {
+          doc.text(linha, 14, y);
+          y += 5;
+        });
+
+        y += 4;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        doc.text("ANÁLISE", 14, y);
+
+        y += 6;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+
+        const analiseLinhas = [
+          "Total de NFs extraídas do manifesto: " + estado.nfsManifesto.length
+        ];
+
+        if (faltantesNaoEmitidos > 0) {
+          analiseLinhas.push("Existem " + faltantesNaoEmitidos + " NF(s) com status COLETADA E NÃO EMITIDA.");
+        }
+
+        if (faltantesBook > 0) {
+          analiseLinhas.push("Existem " + faltantesBook + " NF(s) com status CARGA NÃO EMITIDA - BOOK.");
+        }
+
+        if (faltantesNaoEmitidos === 0 && faltantesBook === 0) {
+          analiseLinhas.push("Conferência concluída sem alerta estrutural identificado.");
+        }
+
+        analiseLinhas.forEach((linha) => {
+          const textoQuebrado = doc.splitTextToSize(linha, 180);
+          doc.text(textoQuebrado, 14, y);
+          y += textoQuebrado.length * 5;
+        });
+
+        y += 4;
+
+        if (typeof doc.autoTable === "function") {
+          doc.autoTable({
+            startY: y,
+            head: [[
+              "ORDEM",
+              "MANIFESTO",
+              "NF",
+              "EMITIDO",
+              "AWB",
+              "STATUS",
+              "OBSERVAÇÃO"
+            ]],
+            body: linhasTabela,
+            styles: {
+              fontSize: 8,
+              cellPadding: 2,
+              overflow: "linebreak"
+            },
+            headStyles: {
+              fillColor: [23, 72, 140]
+            },
+            columnStyles: {
+              0: { cellWidth: 15 },
+              1: { cellWidth: 35 },
+              2: { cellWidth: 25 },
+              3: { cellWidth: 18 },
+              4: { cellWidth: 28 },
+              5: { cellWidth: 35 },
+              6: { cellWidth: 34 }
+            },
+            margin: { left: 14, right: 14 }
+          });
+        }
+
+        doc.save("resultado_conferencia_manifestos.pdf");
+      } catch (erro) {
+        exibirErro("Erro ao exportar PDF: " + erro.message);
+      }
+    }
+
+    function limparSistema() {
+      document.getElementById("cliente").value = "";
+      document.getElementById("manifestos").value = "";
+      document.getElementById("edi").value = "";
+      document.getElementById("campoBusca").value = "";
+
+      estado.cliente = "";
+      estado.manifestos = [];
+      estado.planilhaEDI = null;
+      estado.nfsManifesto = [];
+      estado.mapaEDI = {};
+      estado.resultadoFinal = [];
+      estado.totais = {
+        manifesto: 0,
+        emitido: 0,
+        divergencias: 0,
+        acuracidade: 0
+      };
+
+      renderTelaInicial();
+    }
+
+    function formatarCliente(cliente) {
+      const mapa = {
+        riachuelo: "Riachuelo",
+        "3coracoes": "3 Corações",
+        stone: "Stone",
+        generico: "Genérico"
+      };
+
+      return mapa[cliente] || cliente;
+    }
+
+    function normalizarNumero(valor) {
+      return String(valor || "").replace(/\D/g, "");
+    }
+
+    function limparRuidoOCR(texto) {
+      if (!texto) return "";
+      return String(texto)
+        .replace(/CANCELAO/gi, "")
+        .replace(/CANCELADA/gi, "")
+        .replace(/CANCEL/gi, "")
+        .replace(/CAMSCANNER/gi, "")
+        .trim();
+    }
+
+    function normalizarNF(nf, cliente) {
+      let valor = normalizarNumero(nf);
+
+      if (!valor) {
+        return "";
+      }
+
+      if (cliente === "riachuelo") {
+        if (!(valor.length === 8 || valor.length === 9)) {
+          return "";
+        }
+      }
+
+      if (cliente === "3coracoes") {
+        valor = valor.padStart(9, "0");
+      }
+
+      return valor;
+    }
+
+    function escaparHtml(texto) {
+      return String(texto || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function exibirErro(mensagem) {
+      const mensagemFinal = mensagem + " Se o arquivo estiver em .xls, salve como .xlsx e tente novamente.";
+      document.getElementById("analise").innerHTML = '<div class="status-pendente">' + escaparHtml(mensagemFinal) + '</div>';
+      alert(mensagemFinal);
+      console.error(mensagemFinal);
+    }
+  </script>
 </body>
 </html>
